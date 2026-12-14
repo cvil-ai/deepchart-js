@@ -1,0 +1,58 @@
+{
+  "name": "deepchart",
+  "version": "0.1.0",
+  "description": "Official TypeScript/JavaScript SDK and CLI for DeepChart by CVIL — extract calibrated numeric series, CSV, and Markdown tables from chart images ($0.003/img, keyless 20/day).",
+  "license": "MIT",
+  "author": "Cambridge Visual Intelligence Labs (CVIL) <developers@cvil.ai>",
+  "homepage": "https://cvil.ai/deepchart",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/cvil-ai/deepchart-js.git",
+    "directory": "packages/deepchart"
+  },
+  "keywords": [
+    "deepchart",
+    "cvil",
+    "chart-extraction",
+    "plot-digitizer",
+    "mcp",
+    "ai-tools",
+    "csv"
+  ],
+  "type": "module",
+  "main": "./dist/cjs/index.cjs",
+  "module": "./dist/esm/index.js",
+  "types": "./dist/esm/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/esm/index.d.ts",
+        "default": "./dist/esm/index.js"
+      },
+      "require": {
+        "types": "./dist/cjs/index.d.ts",
+        "default": "./dist/cjs/index.cjs"
+      }
+    }
+  },
+  "bin": {
+    "deepchart": "./dist/esm/cli.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json && tsc -p tsconfig.cjs.json && node -e \"const fs=require('fs'),p=require('path');for(const f of fs.readdirSync('dist/cjs')){if(f.endsWith('.js'))fs.renameSync(p.join('dist/cjs',f),p.join('dist/cjs',f.slice(0,-3)+'.cjs'));}\"",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "node --test test/client.test.mjs"
+  }
+}
