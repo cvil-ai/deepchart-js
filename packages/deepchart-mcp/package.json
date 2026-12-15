@@ -1,6 +1,7 @@
 {
   "name": "@cvil/deepchart-mcp",
-  "version": "0.1.0",
+  "version": "0.1.1",
+  "mcpName": "ai.cvil/deepchart",
   "description": "Local stdio MCP server for DeepChart by CVIL — extract calibrated numeric data, CSV, and Markdown tables from local chart files or URLs ($0.003/img, keyless 20/day).",
   "license": "MIT",
   "author": "Cambridge Visual Intelligence Labs (CVIL) <developers@cvil.ai>",
@@ -23,7 +24,7 @@
     "node": ">=20.0.0"
   },
   "dependencies": {
-    "deepchart": "^0.1.0"
+    "deepchart": "^0.1.1"
   },
   "publishConfig": {
     "access": "public",
