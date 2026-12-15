@@ -1,4 +1,4 @@
-name: Publish DeepChart TypeScript SDK & MCP to npm
+name: Publish DeepChart TypeScript SDK & MCP to npm (OIDC Trusted Publishing)
 
 on:
   push:
@@ -16,17 +16,13 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: "24"
           registry-url: "https://registry.npmjs.org"
       - run: npm ci
-      - run: npm run typecheck
       - run: npm run build
+      - run: npm run typecheck
       - run: npm test
-      - name: Publish deepchart with provenance
+      - name: Publish deepchart via OIDC Trusted Publishing
         run: npm publish -w packages/deepchart --provenance --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-      - name: Publish @cvil/deepchart-mcp with provenance
+      - name: Publish @cvil/deepchart-mcp via OIDC Trusted Publishing
         run: npm publish -w packages/deepchart-mcp --provenance --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

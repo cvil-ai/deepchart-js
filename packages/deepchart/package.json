@@ -7,7 +7,7 @@
   "homepage": "https://cvil.ai/deepchart",
   "repository": {
     "type": "git",
-    "url": "https://github.com/cvil-ai/deepchart-js.git",
+    "url": "git+https://github.com/cvil-ai/deepchart-js.git",
     "directory": "packages/deepchart"
   },
   "keywords": [
@@ -36,7 +36,7 @@
     }
   },
   "bin": {
-    "deepchart": "./dist/esm/cli.js"
+    "deepchart": "dist/esm/cli.js"
   },
   "files": [
     "dist",

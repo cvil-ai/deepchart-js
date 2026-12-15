@@ -7,12 +7,12 @@
   "homepage": "https://cvil.ai/deepchart",
   "repository": {
     "type": "git",
-    "url": "https://github.com/cvil-ai/deepchart-js.git",
+    "url": "git+https://github.com/cvil-ai/deepchart-js.git",
     "directory": "packages/deepchart-mcp"
   },
   "type": "module",
   "bin": {
-    "deepchart-mcp": "./dist/index.js"
+    "deepchart-mcp": "dist/index.js"
   },
   "files": [
     "dist",
