@@ -141,3 +141,60 @@ export interface RegisterOptions {
   /** Automatically apply the returned key to this client instance (default: true). */
   apply?: boolean;
 }
+
+export interface PdfChartItem {
+  page: number;
+  chart_index: number;
+  status: ExtractionStatus;
+  chart_type: string;
+  figure_title?: string | null;
+  panel_title?: string | null;
+  box_2d?: [number, number, number, number] | null;
+  y_unit?: string | null;
+  x_cadence?: string | null;
+  axes: Record<string, AxisMeta>;
+  series: ExtractedSeries[];
+  table?: TableData | null;
+  csv?: string | null;
+  markdown?: string | null;
+  html_table?: string | null;
+  audit?: AuditInfo | null;
+  error?: ErrorDetail | null;
+}
+
+export interface PdfExtractionMeta {
+  model_version: string;
+  engine_commit: string;
+  router_model: string;
+  router_thinking_budget: number;
+  latency_ms: number;
+  total_pages: number;
+  pages_processed: number[];
+  charts_detected: number;
+  charts_extracted: number;
+  billed_images: number;
+  unit_price_usd: number;
+  auth_mode: AuthMode;
+  tier: AccountTier;
+  remaining_quota?: number | null;
+  cached: boolean;
+  pdf_sha256: string;
+}
+
+export interface ExtractPdfResult {
+  id: string;
+  status: "ok" | "no_charts_detected" | "extraction_error";
+  charts: PdfChartItem[];
+  markdown?: string | null;
+  error?: ErrorDetail | null;
+  meta: PdfExtractionMeta;
+}
+
+export interface ExtractPdfOptions {
+  /** 1-indexed page selection (e.g. "1", "1-3", "1,4"). */
+  pages?: string;
+  formats?: OutputFormat[];
+  includeAudit?: boolean;
+  includeHtml?: boolean;
+  filename?: string;
+}

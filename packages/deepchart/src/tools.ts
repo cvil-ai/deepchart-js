@@ -17,6 +17,7 @@ export interface JsonSchemaToolDefinition {
 export function createDeepChartTools(options: DeepChartOptions = {}): {
   extractChart: JsonSchemaToolDefinition;
   extractChartToCsv: JsonSchemaToolDefinition;
+  extractChartsFromPdf: JsonSchemaToolDefinition;
   getDeepChartQuota: JsonSchemaToolDefinition;
   openAiTools: Array<{ type: "function"; function: { name: string; description: string; parameters: Record<string, unknown> } }>;
   anthropicTools: Array<{ name: string; description: string; input_schema: Record<string, unknown> }>;
@@ -70,6 +71,37 @@ export function createDeepChartTools(options: DeepChartOptions = {}): {
     },
   };
 
+  const extractChartsFromPdf: JsonSchemaToolDefinition = {
+    name: "extract_charts_from_pdf",
+    description:
+      "Detect and extract all line/combo charts from selected pages of a PDF document using DeepChart's ParseBench-2 #2 pipeline ($0.003/extracted chart, $0 on chartless pages).",
+    parameters: {
+      type: "object",
+      properties: {
+        pdf_url: { type: "string", description: "Public HTTP(S) URL of a PDF document." },
+        pdf_base64: { type: "string", description: "Base64-encoded PDF bytes." },
+        pages: { type: "string", description: "Optional 1-indexed page selection (e.g. '1-3')." },
+        include_audit: { type: "boolean" },
+        include_html: { type: "boolean" },
+      },
+      additionalProperties: false,
+    },
+    execute: async (args) => {
+      const opts = {
+        pages: typeof args.pages === "string" ? args.pages : undefined,
+        includeAudit: Boolean(args.include_audit),
+        includeHtml: Boolean(args.include_html),
+      };
+      if (typeof args.pdf_url === "string" && args.pdf_url.trim()) {
+        return client.extractPdf({ url: args.pdf_url }, opts);
+      }
+      if (typeof args.pdf_base64 === "string" && args.pdf_base64.trim()) {
+        return client.extractPdf({ base64: args.pdf_base64 }, opts);
+      }
+      throw new Error("Provide either 'pdf_url' or 'pdf_base64'.");
+    },
+  };
+
   const getDeepChartQuota: JsonSchemaToolDefinition = {
     name: "get_deepchart_quota",
     description: "Check remaining keyless or API-key DeepChart extraction quota and pricing.",
@@ -77,10 +109,11 @@ export function createDeepChartTools(options: DeepChartOptions = {}): {
     execute: async () => client.usage(),
   };
 
-  const list = [extractChart, extractChartToCsv, getDeepChartQuota];
+  const list = [extractChart, extractChartToCsv, extractChartsFromPdf, getDeepChartQuota];
   return {
     extractChart,
     extractChartToCsv,
+    extractChartsFromPdf,
     getDeepChartQuota,
     openAiTools: list.map((t) => ({
       type: "function" as const,

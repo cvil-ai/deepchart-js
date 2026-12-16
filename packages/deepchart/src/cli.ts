@@ -11,6 +11,7 @@ function usageText(): string {
     "",
     "Usage:",
     "  deepchart extract <file-or-url> [--format csv|markdown|json|table] [--audit] [-o out.csv]",
+    "  deepchart extract-pdf <pdf-or-url> [--pages 1-3] [--format markdown|json|csv] [--audit] [--html] [-o out.md]",
     "  deepchart usage",
     "  deepchart register [--email you@company.com] [--label my-key]",
     "",
@@ -29,8 +30,10 @@ async function run(): Promise<number> {
 
   let apiKey: string | undefined;
   let baseUrl: string | undefined;
-  let format = "csv";
+  let format = "";
   let audit = false;
+  let includeHtml = false;
+  let pages: string | undefined;
   let output: string | undefined;
   let email: string | undefined;
   let label: string | undefined;
@@ -44,8 +47,12 @@ async function run(): Promise<number> {
       baseUrl = args[++i];
     } else if ((a === "--format" || a === "-f") && args[i + 1]) {
       format = args[++i];
+    } else if (a === "--pages" && args[i + 1]) {
+      pages = args[++i];
     } else if (a === "--audit") {
       audit = true;
+    } else if (a === "--html") {
+      includeHtml = true;
     } else if ((a === "-o" || a === "--output") && args[i + 1]) {
       output = args[++i];
     } else if (a === "--email" && args[i + 1]) {
@@ -62,6 +69,7 @@ async function run(): Promise<number> {
 
   try {
     if (command === "extract") {
+      const fmt = format || "csv";
       const source = positional[1];
       if (!source) {
         console.error("Missing <file-or-url> argument.");
@@ -73,15 +81,48 @@ async function run(): Promise<number> {
         return 2;
       }
       let text: string;
-      if (format === "csv") text = res.csv ?? "";
-      else if (format === "markdown") text = `${res.markdown ?? ""}\n`;
-      else if (format === "table") text = `${JSON.stringify(res.table ?? {}, null, 2)}\n`;
+      if (fmt === "csv") text = res.csv ?? "";
+      else if (fmt === "markdown") text = `${res.markdown ?? ""}\n`;
+      else if (fmt === "table") text = `${JSON.stringify(res.table ?? {}, null, 2)}\n`;
       else text = `${JSON.stringify(res, null, 2)}\n`;
 
       if (output) {
         await writeFile(output, text, "utf8");
         console.error(
           `Wrote ${output} (${res.series.length} series, ${res.meta.latency_ms} ms, remaining=${res.meta.remaining_quota})`,
+        );
+      } else {
+        process.stdout.write(text);
+      }
+      return 0;
+    }
+
+    if (command === "extract-pdf") {
+      const fmt = format || "markdown";
+      const source = positional[1];
+      if (!source) {
+        console.error("Missing <pdf-or-url> argument.");
+        return 1;
+      }
+      const res = await client.extractPdf(source, { pages, includeAudit: audit, includeHtml });
+      if (res.status !== "ok") {
+        console.error(`PDF extraction status=${res.status} (billed_images=0): ${res.error?.message ?? "no charts"}`);
+        return 2;
+      }
+      let text: string;
+      if (fmt === "markdown") text = `${res.markdown ?? ""}\n`;
+      else if (fmt === "csv") {
+        text = res.charts
+          .filter((c) => c.status === "ok" && c.csv)
+          .map((c) => `# Page ${c.page} Chart ${c.chart_index + 1}${c.figure_title ? ` (${c.figure_title})` : ""}\n${c.csv}`)
+          .join("\n");
+      } else {
+        text = `${JSON.stringify(res, null, 2)}\n`;
+      }
+      if (output) {
+        await writeFile(output, text, "utf8");
+        console.error(
+          `Wrote ${output} (${res.meta.charts_extracted} charts across pages ${res.meta.pages_processed.join(",")}, ${res.meta.latency_ms} ms)`,
         );
       } else {
         process.stdout.write(text);

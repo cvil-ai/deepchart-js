@@ -11,6 +11,8 @@ import type {
   ChartInput,
   DeepChartOptions,
   ExtractOptions,
+  ExtractPdfOptions,
+  ExtractPdfResult,
   ExtractResult,
   OutputFormat,
   RegisterOptions,
@@ -19,7 +21,7 @@ import type {
 } from "./types.js";
 
 const DEFAULT_BASE_URL = "https://api.cvil.ai";
-const DEFAULT_TIMEOUT_MS = 60_000;
+const DEFAULT_TIMEOUT_MS = 120_000;
 const RETRYABLE_STATUSES = new Set([502, 503, 504]);
 
 function readEnv(name: string): string | undefined {
@@ -260,6 +262,87 @@ export class DeepChart {
   async chartToCsv(input: ChartInput): Promise<string> {
     const res = await this.extract(input, { formats: ["csv", "table"], raiseOnNoChart: true });
     return res.csv ?? "";
+  }
+
+  /** Detect and extract all chart panels across selected pages of a PDF (ParseBench-2 #2 pipeline). */
+  async extractPdf(input: ChartInput, options: ExtractPdfOptions = {}): Promise<ExtractPdfResult> {
+    const formats: OutputFormat[] = options.formats ?? ["json", "table", "csv", "markdown"];
+    const includeAudit = Boolean(options.includeAudit);
+    const includeHtml = Boolean(options.includeHtml);
+    let resp: Response;
+
+    if (typeof input === "object" && input !== null && "url" in input) {
+      resp = await this.request("/v1/extract/pdf", {
+        method: "POST",
+        headers: this.headers({ "Content-Type": "application/json" }),
+        body: JSON.stringify({
+          pdf_url: input.url,
+          pages: options.pages,
+          formats,
+          include_audit: includeAudit,
+          include_html: includeHtml,
+        }),
+      });
+    } else if (typeof input === "object" && input !== null && "base64" in input) {
+      resp = await this.request("/v1/extract/pdf", {
+        method: "POST",
+        headers: this.headers({ "Content-Type": "application/json" }),
+        body: JSON.stringify({
+          pdf_base64: input.base64,
+          pages: options.pages,
+          formats,
+          include_audit: includeAudit,
+          include_html: includeHtml,
+        }),
+      });
+    } else if (typeof input === "string" && isHttpUrl(input)) {
+      resp = await this.request("/v1/extract/pdf", {
+        method: "POST",
+        headers: this.headers({ "Content-Type": "application/json" }),
+        body: JSON.stringify({
+          pdf_url: input.trim(),
+          pages: options.pages,
+          formats,
+          include_audit: includeAudit,
+          include_html: includeHtml,
+        }),
+      });
+    } else {
+      let blob: Blob;
+      let filename = options.filename ?? "document.pdf";
+      if (typeof input === "string") {
+        const fs = await import("node:fs/promises");
+        const path = await import("node:path");
+        const buf = await fs.readFile(input);
+        filename = options.filename ?? path.basename(input);
+        const bytes = new Uint8Array(buf.buffer, buf.byteOffset, buf.byteLength);
+        blob = new Blob([bytes], { type: "application/pdf" });
+      } else if (input instanceof Blob) {
+        blob = input;
+      } else if (input instanceof ArrayBuffer) {
+        blob = new Blob([new Uint8Array(input)], { type: "application/pdf" });
+      } else if (input instanceof Uint8Array) {
+        const copy = new Uint8Array(input.byteLength);
+        copy.set(input);
+        blob = new Blob([copy], { type: "application/pdf" });
+      } else {
+        throw new InputError("Unsupported PDF input. Provide a file path, URL, Uint8Array, ArrayBuffer, or Blob.");
+      }
+
+      const form = new FormData();
+      form.append("file", blob, filename);
+      if (options.pages) form.append("pages", options.pages);
+      form.append("formats", formats.join(","));
+      form.append("include_audit", includeAudit ? "true" : "false");
+      form.append("include_html", includeHtml ? "true" : "false");
+      resp = await this.request("/v1/extract/pdf", {
+        method: "POST",
+        headers: this.headers(),
+        body: form,
+      });
+    }
+
+    return (await resp.json()) as ExtractPdfResult;
   }
 
   /** Check remaining keyless or API-key extraction quota. */

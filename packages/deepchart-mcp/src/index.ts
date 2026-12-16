@@ -40,6 +40,24 @@ const TOOLS = [
     },
   },
   {
+    name: "extract_charts_from_pdf",
+    title: "Extract Charts from PDF",
+    description:
+      "Detect and extract all line/combo charts from selected pages of a local or remote PDF using DeepChart's ParseBench-2 #2 pipeline ($0.003/extracted chart, $0 on chartless pages).",
+    inputSchema: {
+      type: "object",
+      properties: {
+        pdf_path: { type: "string", description: "Local filesystem path to a PDF document." },
+        pdf_url: { type: "string", description: "Public HTTP(S) URL of a PDF document." },
+        pdf_base64: { type: "string", description: "Base64-encoded PDF bytes (or data URI)." },
+        pages: { type: "string", description: "Optional 1-indexed page selection (e.g. '1-3')." },
+        include_audit: { type: "boolean", default: false },
+        include_html: { type: "boolean", default: false },
+      },
+      additionalProperties: false,
+    },
+  },
+  {
     name: "get_deepchart_quota",
     title: "Get DeepChart Quota & Pricing",
     description: "Check remaining keyless or API-key quota, per-image pricing ($0.003/img), and signup instructions.",
@@ -72,7 +90,7 @@ async function handleRequest(msg: Record<string, unknown>): Promise<Record<strin
         serverInfo: {
           name: "ai.cvil/deepchart",
           title: "DeepChart by CVIL (Local stdio MCP)",
-          version: "0.1.0",
+          version: "0.2.0",
         },
       },
     };
@@ -101,6 +119,49 @@ async function handleRequest(msg: Record<string, unknown>): Promise<Record<strin
           result: {
             content: [{ type: "text", text: JSON.stringify(usage, null, 2) }],
             structuredContent: usage,
+            isError: false,
+          },
+        };
+      }
+
+      if (name === "extract_charts_from_pdf") {
+        let input: string | { url: string } | { base64: string };
+        if (typeof args.pdf_path === "string" && args.pdf_path.trim()) {
+          input = args.pdf_path.trim();
+        } else if (typeof args.pdf_url === "string" && args.pdf_url.trim()) {
+          input = { url: args.pdf_url.trim() };
+        } else if (typeof args.pdf_base64 === "string" && args.pdf_base64.trim()) {
+          input = { base64: args.pdf_base64.trim() };
+        } else {
+          throw new Error("Provide one of 'pdf_path', 'pdf_url', or 'pdf_base64'.");
+        }
+        const res = await client.extractPdf(input, {
+          pages: typeof args.pages === "string" ? args.pages : undefined,
+          includeAudit: Boolean(args.include_audit),
+          includeHtml: Boolean(args.include_html),
+        });
+        if (res.status !== "ok") {
+          return {
+            jsonrpc: "2.0",
+            id,
+            result: {
+              content: [
+                {
+                  type: "text",
+                  text: `${res.error?.message ?? `PDF extraction returned status=${res.status}`} (billed_images=0)`,
+                },
+              ],
+              structuredContent: res,
+              isError: true,
+            },
+          };
+        }
+        return {
+          jsonrpc: "2.0",
+          id,
+          result: {
+            content: [{ type: "text", text: res.markdown ?? JSON.stringify(res, null, 2) }],
+            structuredContent: res,
             isError: false,
           },
         };

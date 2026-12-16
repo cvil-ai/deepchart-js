@@ -24,10 +24,21 @@ console.log(res.csv);
 console.log(tableToRecords(res));
 ```
 
+## PDF Chart Extraction (ParseBench 2 #2 Pipeline)
+
+```ts
+import { DeepChart } from "deepchart";
+
+const client = new DeepChart(); // billed only per extracted chart ($0.003/chart; $0 on text-only pages)
+const pdf = await client.extractPdf("./report.pdf", { pages: "1-3", includeAudit: true });
+console.log(pdf.markdown);
+```
+
 ## 1-Command CLI
 
 ```bash
 npx deepchart extract ./figure1.png --format csv
+npx deepchart extract-pdf ./report.pdf --pages 1-3 --format markdown
 npx deepchart extract https://example.com/chart.png --format markdown --audit
 npx deepchart usage
 npx deepchart register --email you@company.com
