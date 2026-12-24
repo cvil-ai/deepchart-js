@@ -2,7 +2,6 @@
 
 export type OutputFormat = "json" | "table" | "csv" | "markdown";
 export type ExtractionStatus = "ok" | "no_chart_detected" | "extraction_error";
-export type SeriesSource = "native_stroke" | "guide_fallback" | "unknown";
 export type AuthMode = "keyless" | "api_key" | "oauth";
 export type AccountTier = "keyless" | "free" | "payg";
 
@@ -21,7 +20,6 @@ export interface DataPoint {
 
 export interface ExtractedSeries {
   name: string;
-  source: SeriesSource;
   color?: string | null;
   line_style?: string | null;
   point_count: number;
@@ -34,17 +32,14 @@ export interface TableData {
 }
 
 export interface AuditInfo {
-  ours_ok: boolean;
-  gemini_ok: boolean;
-  native_stroke_ratio: number;
-  series_sources: Record<string, string>;
+  axis_calibrated: boolean;
+  series_count: number;
   axis_calibration?: Record<string, unknown> | null;
   warnings: string[];
 }
 
 export interface ExtractionMeta {
   model_version: string;
-  engine_commit: string;
   latency_ms: number;
   billed_images: number;
   unit_price_usd: number;
@@ -164,9 +159,6 @@ export interface PdfChartItem {
 
 export interface PdfExtractionMeta {
   model_version: string;
-  engine_commit: string;
-  router_model: string;
-  router_thinking_budget: number;
   latency_ms: number;
   total_pages: number;
   pages_processed: number[];

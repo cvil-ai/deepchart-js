@@ -1,9 +1,9 @@
 {
   "name": "deepchart",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Official TypeScript/JavaScript SDK and CLI for DeepChart by CVIL — extract calibrated numeric series, CSV, and Markdown tables from chart images and PDFs ($0.003/chart, keyless 20/day).",
   "license": "MIT",
-  "author": "Cambridge Visual Intelligence Labs (CVIL) <developers@cvil.ai>",
+  "author": "Cambridge Visual Intelligence Labs (CVIL) <hello@cvil.ai>",
   "homepage": "https://cvil.ai/deepchart",
   "repository": {
     "type": "git",

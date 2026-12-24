@@ -29,7 +29,6 @@ export type {
   PdfExtractionMeta,
   RegisterOptions,
   RegistrationResult,
-  SeriesSource,
   TableData,
   UsageInfo,
 } from "./types.js";

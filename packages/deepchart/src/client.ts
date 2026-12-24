@@ -95,7 +95,7 @@ export class DeepChart {
 
   private headers(extra?: Record<string, string>): Record<string, string> {
     const out: Record<string, string> = {
-      "User-Agent": "deepchart-js/0.1.0",
+      "User-Agent": "deepchart-js/0.2.1",
       ...extra,
     };
     if (this.apiKey) {
@@ -354,7 +354,7 @@ export class DeepChart {
     return (await resp.json()) as UsageInfo;
   }
 
-  /** Programmatically obtain a free API key (1,000 charts/month, no credit card). */
+  /** Programmatically obtain a free API key (100 charts/month, valid email required, no credit card). */
   async register(options: RegisterOptions = {}): Promise<RegistrationResult> {
     const body: Record<string, string> = {};
     if (options.email) body.email = options.email;
@@ -362,7 +362,7 @@ export class DeepChart {
     if (options.agentName) body.agent_name = options.agentName;
     const resp = await this.request("/v1/auth/register", {
       method: "POST",
-      headers: { "Content-Type": "application/json", "User-Agent": "deepchart-js/0.1.0" },
+      headers: { "Content-Type": "application/json", "User-Agent": "deepchart-js/0.2.1" },
       body: JSON.stringify(body),
     });
     const reg = (await resp.json()) as RegistrationResult;

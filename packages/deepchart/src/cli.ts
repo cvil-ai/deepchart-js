@@ -147,7 +147,7 @@ async function run(): Promise<number> {
   } catch (err) {
     if (err instanceof RateLimitError) {
       console.error(`Rate limit exceeded (${err.code}): ${err.message}`);
-      if (err.authMdUrl) console.error(`Free 1,000 charts/month signup: ${err.authMdUrl}`);
+      if (err.authMdUrl) console.error(`Free 100 charts/month signup: ${err.authMdUrl}`);
       return 3;
     }
     if (err instanceof DeepChartError) {

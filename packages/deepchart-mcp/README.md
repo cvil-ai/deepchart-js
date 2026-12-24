@@ -20,4 +20,4 @@ claude mcp add --transport http deepchart https://mcp.cvil.ai/mcp
 }
 ```
 
-Set `DEEPCHART_API_KEY` (1,000 free images/month via `https://cvil.ai/auth.md`) for higher limits.
+Set `DEEPCHART_API_KEY` (100 free images/month via `https://cvil.ai/auth.md`) for higher limits.

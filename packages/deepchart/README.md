@@ -4,7 +4,7 @@ Official zero-dependency TypeScript/JavaScript SDK and CLI for **DeepChart by CV
 
 - **Zero runtime dependencies** (uses native `fetch`, `FormData`, `Blob` on Node 20+, Bun, Deno, and Edge)
 - **Keyless before signup:** works immediately with **20 chart images/day** per IP
-- **Free developer tier:** **1,000 images/month** (no credit card) via `client.register()`
+- **Free developer tier:** **100 images/month** (valid email required, no credit card) via `client.register({ email: "you@company.com" })`
 - **Zero-charge guarantee:** failed extractions and non-chart images always return `billed_images: 0`
 
 ## Install

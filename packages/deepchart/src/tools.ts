@@ -33,7 +33,7 @@ export function createDeepChartTools(options: DeepChartOptions = {}): {
       properties: {
         image_url: { type: "string", description: "Public HTTP(S) URL of a chart image." },
         image_base64: { type: "string", description: "Base64-encoded chart image bytes." },
-        include_audit: { type: "boolean", description: "Include pixel-stroke and axis calibration diagnostics." },
+        include_audit: { type: "boolean", description: "Include axis calibration metadata and extraction warnings." },
       },
       additionalProperties: false,
     },
